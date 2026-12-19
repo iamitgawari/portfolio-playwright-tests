@@ -35,6 +35,22 @@ real work:
 3. **Second run: 39 of 44 passed, and all five failures are real site bugs.** Each one was
    checked against the live page before it went in the table above.
 
+### Why human review still matters
+
+AI output can't be trusted 100%. AI-written tests compile, run and look right, but the AI
+doesn't know whether a test checks the thing that matters. Both test bugs above came from the
+AI draft, and neither was obvious until someone read the results critically. The usual risks:
+
+- **Wrong or loose assertions:** a check that tests the wrong element, or one so loose it can't fail.
+- **Tests that pass for the wrong reason:** like the scroll check above, a green result that hides a real bug.
+- **Wrong setup:** like the landmark test, a test that runs against the wrong page or state.
+- **Timing and flaky selectors:** waits that race animations or network, and selectors tied to layout.
+- **Missed edge cases:** a suite that only checks desktop would never have found the phone bug.
+- **Guessed thresholds:** budgets and limits picked without knowing the product.
+
+AI makes the drafting fast. The SDET owns the judgment: what to test, whether a failure is a
+test bug or a product bug, and what to fix.
+
 A suite that passes is only useful if someone has checked it passes for the right reason.
 
 ## What it covers
