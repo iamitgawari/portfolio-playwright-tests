@@ -9,6 +9,34 @@ I test my own portfolio the way I'd test a production release. This suite runs o
 push and every Monday, and publishes its Playwright HTML report, with traces, screenshots
 and video for any failure, so anyone can click through the latest real run.
 
+**The badge is red on purpose.** The suite found real bugs on the live site, and they stay
+visible as bugs caught instead of being skipped to get a green tick.
+
+## Bugs caught
+
+| Bug | Where | What the test saw | Fix |
+| --- | --- | --- | --- |
+| No link-preview image | LinkedIn, Slack, WhatsApp | No `og:image` tag, so a shared link shows no picture | Add a 1200×627 card image and an `og:image` tag |
+| Section labels hidden behind the header | Pixel 7 | Header is 154px tall; Skills, Experience and Education labels land at about 80px, behind it (3 failing tests) | `html { scroll-padding-top: 170px }` |
+| Search description cut off | Google results | Meta description is 198 characters; Google shows about 160 | Shorten it to about 150 characters |
+
+Desktop passes all 18 browser checks. Latest run: 39 of 44 passed.
+
+## AI + human review
+
+AI wrote the first draft of this suite quickly. Reviewing what it produced was still the
+real work:
+
+1. **First CI run: 40 of 44 passed.** Two of the four failures were bugs in the tests, not
+   the site: the landmark test never opened the page, so it checked a blank tab.
+2. **A green test was wrong.** The navigation check polled while the page was still
+   smooth-scrolling, so it could pass as a label slid *through* the right spot. Making it
+   wait for the scroll to stop turned three quiet passes into three real failures on a phone.
+3. **Second run: 39 of 44 passed, and all five failures are real site bugs.** Each one was
+   checked against the live page before it went in the table above.
+
+A suite that passes is only useful if someone has checked it passes for the right reason.
+
 ## What it covers
 
 | Area | What is checked |
@@ -42,6 +70,7 @@ utils/                expected content (one place to update) and HTML helpers
 - **Fail-fast layering:** HTTP checks need no browser and finish in about a second.
 - **CI hygiene:** `forbidOnly`, 2 retries with traces on retry, parallel workers, HTML + JSON reporters.
 - **Honest results:** when the site has a real problem, the test fails and the report says why.
+- **Report on every run:** the HTML report is published to GitHub Pages even when tests fail.
 
 ## Run it locally
 
