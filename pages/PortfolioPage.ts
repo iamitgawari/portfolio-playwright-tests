@@ -24,6 +24,9 @@ export class PortfolioPage {
   async open(): Promise<void> {
     await this.page.goto('/', { waitUntil: 'load' });
     await expect(this.heroHeading).toBeVisible();
+    // Web fonts can finish after "load" and shift the layout, so measuring
+    // positions before they're ready gives a different answer every run.
+    await this.page.evaluate(() => document.fonts.ready.then(() => undefined));
   }
 
   section(id: string): Locator {
