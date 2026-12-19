@@ -1,0 +1,20 @@
+{
+  "name": "portfolio-playwright-tests",
+  "version": "1.0.0",
+  "description": "Playwright + TypeScript quality suite for https://iamitgawari.github.io",
+  "private": true,
+  "scripts": {
+    "test": "playwright test",
+    "test:http": "playwright test --project=http-checks",
+    "test:ui": "playwright test --project=desktop-chrome --project=mobile-chrome",
+    "test:update-snapshots": "playwright test --project=desktop-chrome --update-snapshots",
+    "report": "playwright show-report",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "^1.66.1",
+    "@types/node": "^22.10.0",
+    "typescript": "^5.9.3"
+  }
+}
