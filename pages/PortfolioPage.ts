@@ -39,6 +39,19 @@ export class PortfolioPage {
     return this.section(id).getByRole('heading', { level: 2 });
   }
 
+  /** Resolves once smooth scrolling has stopped (scroll position unchanged for 200ms). */
+  async waitForScrollToSettle(): Promise<void> {
+    let last = -1;
+    await expect
+      .poll(async () => {
+        const y = await this.page.evaluate(() => window.scrollY);
+        const settled = y === last;
+        last = y;
+        return settled;
+      }, { intervals: [200], timeout: 5_000, message: 'page kept scrolling' })
+      .toBe(true);
+  }
+
   /** Width the document overflows the viewport by (0 means no sideways scroll). */
   async horizontalOverflow(): Promise<number> {
     return this.page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);

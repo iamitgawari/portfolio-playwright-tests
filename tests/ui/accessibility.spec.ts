@@ -11,7 +11,7 @@ test.describe('Accessibility', () => {
     expect(blocking.map((v) => `${v.id} (${v.nodes.length})`)).toEqual([]);
   });
 
-  test('landmarks and heading order are sound', async ({ page }) => {
+  test('landmarks and heading order are sound', async ({ portfolio, page }) => {
     await expect(page.locator('html')).toHaveAttribute('lang', 'en');
     await expect(page.getByRole('main')).toHaveCount(1);
     await expect(page.getByRole('banner')).toHaveCount(1);

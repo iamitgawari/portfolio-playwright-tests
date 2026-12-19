@@ -7,18 +7,15 @@ test.describe('Navigation', () => {
       await portfolio.nav.goTo(s.navLabel);
       await expect(page).toHaveURL(new RegExp(`#${s.id}$`));
 
-      const heading = portfolio.sectionHeading(s.id);
-      await expect(heading).toBeInViewport();
+      // The page scrolls smoothly: measure only once it has come to rest, or a
+      // label passing through the right spot mid-scroll would pass the check.
+      await portfolio.waitForScrollToSettle();
+      await expect(portfolio.sectionHeading(s.id)).toBeInViewport();
 
-      // The header is sticky, so the section's opening label must land *below* it,
-      // not behind it. Poll because the page uses smooth scrolling.
-      const headerBottom = await portfolio.nav.bottom();
-      const eyebrow = portfolio.sectionEyebrow(s.id);
-      await expect
-        .poll(async () => Math.round((await eyebrow.boundingBox())?.y ?? -1), {
-          message: `#${s.id} label should sit below the sticky header (${Math.round(headerBottom)}px)`,
-        })
-        .toBeGreaterThanOrEqual(Math.round(headerBottom));
+      // The header is sticky, so the section's opening label must land *below* it, not behind it.
+      const headerBottom = Math.round(await portfolio.nav.bottom());
+      const labelTop = Math.round((await portfolio.sectionEyebrow(s.id).boundingBox())?.y ?? -1);
+      expect(labelTop, `#${s.id} label top vs sticky header bottom (${headerBottom}px)`).toBeGreaterThanOrEqual(headerBottom);
     });
   }
 
