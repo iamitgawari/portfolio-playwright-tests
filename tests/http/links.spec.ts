@@ -36,7 +36,8 @@ test.describe('Link integrity', () => {
     const resume = await (await request.get('resume/resume.html')).text();
     const pick = (s: string, re: RegExp) => [...new Set([...s.matchAll(re)].map((m) => m[0].toLowerCase()))].sort();
     const mail = /mailto:[^"]+/g;
-    const profiles = /https:\/\/(?:linkedin\.com|github\.com)\/[^"]+/g;
+    // Profile roots only, so a link to one of my repos doesn't count as a profile.
+    const profiles = /https:\/\/(?:linkedin\.com\/in|github\.com)\/[^"\/]+(?=")/g;
     expect(pick(resume, mail)).toEqual(pick(html, mail));
     expect(pick(resume, profiles)).toEqual(pick(html, profiles));
   });
