@@ -17,10 +17,10 @@ visible as bugs caught instead of being skipped to get a green tick.
 | Bug | Where | What the test saw | Fix |
 | --- | --- | --- | --- |
 | No link-preview image | LinkedIn, Slack, WhatsApp | No `og:image` tag, so a shared link shows no picture | Add a 1200×627 card image and an `og:image` tag |
-| Section labels hidden behind the header | Pixel 7 | Header is 154px tall; Skills, Experience and Education labels land at about 80px, behind it (3 failing tests) | `html { scroll-padding-top: 170px }` |
+| Section labels hidden behind the header | Pixel 7 | Header is 154px tall; the Skills, Experience and Education labels land at about 80px and Contact at 153px, behind it (4 failing tests) | `html { scroll-padding-top: 170px }` |
 | Search description cut off | Google results | Meta description is 198 characters; Google shows about 160 | Shorten it to about 150 characters |
 
-Desktop passes all 18 browser checks. Latest run: 39 of 44 passed.
+Desktop passes all 18 browser checks. Latest run: 38 of 44 passed, and all 6 failures are these bugs.
 
 ## AI + human review
 
@@ -32,19 +32,23 @@ real work:
 2. **A green test was wrong.** The navigation check polled while the page was still
    smooth-scrolling, so it could pass as a label slid *through* the right spot. Making it
    wait for the scroll to stop turned three quiet passes into three real failures on a phone.
-3. **Second run: 39 of 44 passed, and all five failures are real site bugs.** Each one was
+3. **A flaky test was measuring too early.** After a Projects section was added to the site,
+   a desktop check failed once and passed on retry, and label positions changed between runs.
+   The cause: web fonts finished loading after the page's load event and shifted the layout.
+   Waiting for the fonts made every result repeatable.
+4. **Latest run: 38 of 44 passed, and all six failures are real site bugs.** Each one was
    checked against the live page before it went in the table above.
 
 ### Why human review still matters
 
 AI output can't be trusted 100%. AI-written tests compile, run and look right, but the AI
-doesn't know whether a test checks the thing that matters. Both test bugs above came from the
+doesn't know whether a test checks the thing that matters. All three test bugs above came from the
 AI draft, and neither was obvious until someone read the results critically. The usual risks:
 
 - **Wrong or loose assertions:** a check that tests the wrong element, or one so loose it can't fail.
 - **Tests that pass for the wrong reason:** like the scroll check above, a green result that hides a real bug.
 - **Wrong setup:** like the landmark test, a test that runs against the wrong page or state.
-- **Timing and flaky selectors:** waits that race animations or network, and selectors tied to layout.
+- **Timing and flaky selectors:** like the font timing above, waits that race animations, fonts or network, and selectors tied to layout.
 - **Missed edge cases:** a suite that only checks desktop would never have found the phone bug.
 - **Guessed thresholds:** budgets and limits picked without knowing the product.
 
